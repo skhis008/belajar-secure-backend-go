@@ -9,6 +9,7 @@ import (
 	"sentinel-api/internal/config"
 	"sentinel-api/internal/handler"
 	"sentinel-api/internal/middleware"
+	"sentinel-api/internal/database"
 
 	"github.com/joho/godotenv"
 )
@@ -22,6 +23,15 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+
+	db, err := database.Connect(cfg)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	defer db.Close()
+
+	log.Println("Database berhasil terhubung")
 
 	mux := http.NewServeMux()
 
