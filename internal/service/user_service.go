@@ -54,3 +54,17 @@ func (s *UserService) CreateUser(ctx context.Context, name string, email string)
 
 	return s.repo.FindByID(ctx, id)
 }
+
+func (s *UserService) GetUserByID(ctx context.Context, id int64) (*model.User, error) {
+	user, err := s.repo.FindByID(ctx, id)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ErrUserNotFound
+	}
+
+	if err != nil {
+		return nil, err
+	}
+
+	return user, nil
+}

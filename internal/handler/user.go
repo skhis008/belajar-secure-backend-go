@@ -1,79 +1,86 @@
 package handler
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
-	"io"
 	"net/http"
-	"net/mail"
-	"strings"
+	"strconv"
+	"time"
+
+	"sentinel-api/internal/service"
 )
+
+type UserHandler struct {
+	service *service.UserService
+}
+
+func NewUserHandler(service *service.UserService) *UserHandler {
+	return &UserHandler{service: service}
+}
 
 type CreateUserRequest struct {
 	Name string `json:"name"`
 	Email string `json:"email"`
 }
 
-func validateCreateUser (req CreateUserRequest) map[string]string {
-	errors := make(map[string]string)
-
-	if strings.TrimSpace(req.Name) == "" {
-		errors["name"] = "Nama wajib di isi"
-	}
-
-	if strings.TrimSpace(req.Email) == "" {
-		errors["email"] = "Email wajib diisi"
-	} else {
-		_, err := mail.ParseAddress(req.Email)
-
-		if err != nil {
-			errors["email"] = "Format email tidak valid"
-		}
-	}
-
-	return errors
-}
-
-func CreateUser(w http.ResponseWriter, r *http.Request) {
-	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
-
+func (h *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 	var req CreateUserRequest
 
-	decoder := json.NewDecoder(r.Body)
-	decoder.DisallowUnknownFields()
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		WriteError(w, http.StatusBadRequest, "JSON tidak valid", nil)
+		return
+	}
 
-	err := decoder.Decode(&req)
+	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+	defer cancel()
+
+	user, err := h.service.CreateUser(ctx, req.Name, req.Email)
+
 	if err != nil {
-		var maxBytesError *http.MaxBytesError
-
-		if errors.As(err, &maxBytesError) {
-			WriteError(w, http.StatusRequestEntityTooLarge, "Ukuran request terlalu besat", nil)
+		if errors.Is(err, service.ErrInvalidUser) {
+			WriteError(w, http.StatusBadRequest, "Data penggunak tidak valid", nil)
 			return
 		}
 
-		WriteError(w, http.StatusBadRequest, "Format json tidak valid", nil)
+		if errors.Is(err, service.ErrEmailExists) {
+			WriteError(w, http.StatusConflict, "Email sudah digunakan", nil)
+			return
+		}
+
+		WriteError(w, http.StatusInternalServerError, "Terjadi kesalahan server", nil)
 		return
 	}
 
-	err = decoder.Decode(&struct{}{})
-	if err != io.EOF {
-		WriteError(w, http.StatusBadRequest, "Request hanya boleh satu objek json", nil)
-		return
-	}
-
-	validationErrors := validateCreateUser(req)
-
-	if len(validationErrors) > 0 {
-		WriteError(w, http.StatusBadRequest, "Validasi gagal", validationErrors)
-		return
-	}
-
-	w.Header().Set("Content-Type", "applicaton/json")
+	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
 
-	json.NewEncoder(w).Encode(map[string]string{
-		"message": "user berhasil dibuat",
-		"name": req.Name,
-		"email": req.Email,
-	})
+	json.NewEncoder(w).Encode(user)
+}
+
+func (h *UserHandler) GetUserByID(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.ParseInt(r.PathValue("id"), 10,64)
+
+	if err != nil || id < 1 {
+		WriteError(w, http.StatusBadRequest, "ID tidak valid", nil)
+		return
+	}
+
+	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+	defer cancel()
+
+	user, err := h.service.GetUserByID(ctx, id)
+
+	if err != nil {
+		if errors.Is(err, service.ErrUserNotFound) {
+			WriteError(w, http.StatusNotFound, "Pengguna tidak ditemukan", nil)
+			return
+		}
+
+		WriteError(w, http.StatusInternalServerError, "Terjadi kesalahan server", nil)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(user)
 }
