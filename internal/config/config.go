@@ -78,11 +78,11 @@ func Load() (*Config, error) {
 		AppPort: port,
 		AppEnv:  appEnv,
 
-		DBHost: dbHost,
-		DBName: dbName,
-		DBPort: databasePort,
-		DBUser: dbUser,
+		DBHost:     dbHost,
+		DBName:     dbName,
+		DBPort:     databasePort,
+		DBUser:     dbUser,
 		DBPassword: dbPassword,
-		DBSSLMode: dbSSLMode,
+		DBSSLMode:  dbSSLMode,
 	}, nil
 }

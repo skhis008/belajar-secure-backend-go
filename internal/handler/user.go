@@ -20,7 +20,7 @@ func NewUserHandler(service *service.UserService) *UserHandler {
 }
 
 type CreateUserRequest struct {
-	Name string `json:"name"`
+	Name  string `json:"name"`
 	Email string `json:"email"`
 }
 
@@ -59,7 +59,7 @@ func (h *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *UserHandler) GetUserByID(w http.ResponseWriter, r *http.Request) {
-	id, err := strconv.ParseInt(r.PathValue("id"), 10,64)
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 
 	if err != nil || id < 1 {
 		WriteError(w, http.StatusBadRequest, "ID tidak valid", nil)

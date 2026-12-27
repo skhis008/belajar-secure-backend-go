@@ -11,8 +11,8 @@ import (
 )
 
 var (
-	ErrInvalidUser = errors.New("data pengguna tidak valid")
-	ErrEmailExists = errors.New("email sudah digunakan")
+	ErrInvalidUser  = errors.New("data pengguna tidak valid")
+	ErrEmailExists  = errors.New("email sudah digunakan")
 	ErrUserNotFound = errors.New("pengguna tidak ditemukan")
 )
 
@@ -43,7 +43,7 @@ func (s *UserService) CreateUser(ctx context.Context, name string, email string)
 	}
 
 	user := model.User{
-		Name: name,
+		Name:  name,
 		Email: email,
 	}
 

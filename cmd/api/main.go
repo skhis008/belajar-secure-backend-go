@@ -41,7 +41,7 @@ func main() {
 
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("GET /health", func (w http.ResponseWriter, r *http.Request)  {
+	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		fmt.Fprintf(w, "%s is healthy", cfg.AppName)
 	})
@@ -50,11 +50,11 @@ func main() {
 	mux.HandleFunc("GET /api/users/{id}", userHandler.GetUserByID)
 
 	server := &http.Server{
-		Addr: fmt.Sprintf(":%d", cfg.AppPort),
-		Handler: middleware.RequestID(middleware.Logger(mux)),
-		ReadTimeout: 5 * time.Second,
+		Addr:         fmt.Sprintf(":%d", cfg.AppPort),
+		Handler:      middleware.RequestID(middleware.Logger(mux)),
+		ReadTimeout:  5 * time.Second,
 		WriteTimeout: 10 * time.Second,
-		IdleTimeout: 60 * time.Second,
+		IdleTimeout:  60 * time.Second,
 	}
 
 	log.Printf("%s running on port %d", cfg.AppName, cfg.AppPort)
