@@ -66,3 +66,30 @@ func (r *UserRepository) FindByID (ctx context.Context, id int64,) (*model.User,
 
 	return &user, nil
 }
+
+func (r *UserRepository) FindByEmail(ctx context.Context, email string,) (*model.User, error) {
+	query := `
+	SELECT id, name, email, created_at
+	FROM users
+	WHERE email = $1
+	`
+
+	var user model.User
+
+	err := r.db.QueryRowContext(
+		ctx,
+		query,
+		email,
+	).Scan(
+		&user.ID,
+		&user.Name,
+		&user.Email,
+		&user.CreatedAt,
+	)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &user, nil
+}
