@@ -7,9 +7,11 @@ import (
 	"time"
 
 	"sentinel-api/internal/config"
+	"sentinel-api/internal/database"
 	"sentinel-api/internal/handler"
 	"sentinel-api/internal/middleware"
-	"sentinel-api/internal/database"
+	"sentinel-api/internal/repository"
+	"sentinel-api/internal/service"
 
 	"github.com/joho/godotenv"
 )
@@ -33,6 +35,10 @@ func main() {
 
 	log.Println("Database berhasil terhubung")
 
+	userRepo := repository.NewUserRepository(db)
+	userService := service.NewUserService(userRepo)
+	userHandler := handler.NewUserHandler(userService)
+
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /health", func (w http.ResponseWriter, r *http.Request)  {
@@ -40,7 +46,8 @@ func main() {
 		fmt.Fprintf(w, "%s is healthy", cfg.AppName)
 	})
 
-	mux.HandleFunc("POST /api/users", handler.CreateUser)
+	mux.HandleFunc("POST /api/users", userHandler.CreateUser)
+	mux.HandleFunc("GET /api/users/{id}", userHandler.GetUserByID)
 
 	server := &http.Server{
 		Addr: fmt.Sprintf(":%d", cfg.AppPort),
