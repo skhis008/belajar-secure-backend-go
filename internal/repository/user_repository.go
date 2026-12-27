@@ -17,9 +17,9 @@ func NewUserRepository(db *sql.DB) *UserRepository {
 	}
 }
 
-func (r *UserRepository) Create (ctx context.Context, user model.User,) (int64, error) {
+func (r *UserRepository) Create(ctx context.Context, user model.User) (int64, error) {
 	query := `
-	INSERT INTO user (name, email)
+	INSERT INTO users (name, email)
 	VALUES ($1, $2)
 	RETURNING id
 	`
@@ -40,7 +40,7 @@ func (r *UserRepository) Create (ctx context.Context, user model.User,) (int64, 
 	return userID, nil
 }
 
-func (r *UserRepository) FindByID (ctx context.Context, id int64,) (*model.User, error) {
+func (r *UserRepository) FindByID(ctx context.Context, id int64) (*model.User, error) {
 	query := `
 	SELECT id, name, email, created_at
 	FROM users
@@ -67,7 +67,7 @@ func (r *UserRepository) FindByID (ctx context.Context, id int64,) (*model.User,
 	return &user, nil
 }
 
-func (r *UserRepository) FindByEmail(ctx context.Context, email string,) (*model.User, error) {
+func (r *UserRepository) FindByEmail(ctx context.Context, email string) (*model.User, error) {
 	query := `
 	SELECT id, name, email, created_at
 	FROM users
