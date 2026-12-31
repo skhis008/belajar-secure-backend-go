@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"time"
 
+	"sentinel-api/internal/cache"
 	"sentinel-api/internal/config"
 	"sentinel-api/internal/database"
 	"sentinel-api/internal/handler"
@@ -37,8 +38,17 @@ func main() {
 
 	database.LogDatabaseStats(db)
 
+	redisClient, err := cache.Connect(cfg)
+	if err != nil {
+		db.Close()
+		log.Fatal(err)
+	}
+	defer redisClient.Close()
+
+	log.Println("Redis berhasil terhubung")
+
 	userRepo := repository.NewUserRepository(db)
-	userService := service.NewUserService(userRepo)
+	userService := service.NewUserService(userRepo, redisClient)
 	userHandler := handler.NewUserHandler(userService)
 
 	mux := http.NewServeMux()

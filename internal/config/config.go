@@ -22,6 +22,10 @@ type Config struct {
 	DBMaxOpenConns int
 	DBMaxIdleConns int
 	DBConnMaxLifetime time.Duration
+
+	RedisAddr string
+	RedisPassword string
+	RedisDB int
 }
 
 func Load() (*Config, error) {
@@ -37,6 +41,9 @@ func Load() (*Config, error) {
 	maxOpenConns := 25
 	maxIdleConns := 10
 	connMaxLifetime := 5 * time.Minute
+	redisAddr := os.Getenv("REDIS_ADDR")
+	redisPassword := os.Getenv("REDIS_PASSWORD")
+	redisDB := os.Getenv("REDIS_DB")
 
 	if appName == "" {
 		return nil, fmt.Errorf("APP_NAME wajib diisi")
@@ -81,6 +88,16 @@ func Load() (*Config, error) {
 		return nil, fmt.Errorf("DB_SSLMODE tidak boleh kosong")
 	}
 
+	if redisAddr == "" {
+		return nil, fmt.Errorf("REDIS_ADDR wajib di isi")
+	}
+
+	redisDBNumber, err := strconv.Atoi(redisDB)
+
+	if err != nil || redisDBNumber < 0 {
+		return nil, fmt.Errorf("REDIS_DB harus berupa angka nol atau lebih")
+	}
+
 	return &Config{
 		AppName: appName,
 		AppPort: port,
@@ -96,5 +113,9 @@ func Load() (*Config, error) {
 		DBMaxOpenConns: maxOpenConns,
 		DBMaxIdleConns: maxIdleConns,
 		DBConnMaxLifetime: connMaxLifetime,
+
+		RedisAddr: redisAddr,
+		RedisPassword: redisPassword,
+		RedisDB: redisDBNumber,
 	}, nil
 }
