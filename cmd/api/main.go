@@ -35,6 +35,8 @@ func main() {
 
 	log.Println("Database berhasil terhubung")
 
+	database.LogDatabaseStats(db)
+
 	userRepo := repository.NewUserRepository(db)
 	userService := service.NewUserService(userRepo)
 	userHandler := handler.NewUserHandler(userService)
