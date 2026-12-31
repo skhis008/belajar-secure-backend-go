@@ -18,9 +18,7 @@ import (
 )
 
 func main() {
-	if err := godotenv.Load(); err != nil {
-		log.Fatal("gagal membaca file .env")
-	}
+	_ = godotenv.Load()
 
 	cfg, err := config.Load()
 	if err != nil {
