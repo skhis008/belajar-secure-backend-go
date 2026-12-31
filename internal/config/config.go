@@ -36,7 +36,7 @@ func Load() (*Config, error) {
 	dbSSLMode := os.Getenv("DB_SSLMODE")
 	maxOpenConns := 25
 	maxIdleConns := 10
-	connMaxLifetime := time.Minute
+	connMaxLifetime := 5 * time.Minute
 
 	if appName == "" {
 		return nil, fmt.Errorf("APP_NAME wajib diisi")
