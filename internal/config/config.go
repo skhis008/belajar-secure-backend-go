@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+	"time"
 )
 
 type Config struct {
@@ -17,6 +18,10 @@ type Config struct {
 	DBPassword string
 	DBName     string
 	DBSSLMode  string
+
+	DBMaxOpenConns int
+	DBMaxIdleConns int
+	DBConnMaxLifetime time.Duration
 }
 
 func Load() (*Config, error) {
@@ -29,6 +34,9 @@ func Load() (*Config, error) {
 	dbPassword := os.Getenv("DB_PASSWORD")
 	dbName := os.Getenv("DB_NAME")
 	dbSSLMode := os.Getenv("DB_SSLMODE")
+	maxOpenConns := 25
+	maxIdleConns := 10
+	connMaxLifetime := time.Minute
 
 	if appName == "" {
 		return nil, fmt.Errorf("APP_NAME wajib diisi")
@@ -84,5 +92,9 @@ func Load() (*Config, error) {
 		DBUser:     dbUser,
 		DBPassword: dbPassword,
 		DBSSLMode:  dbSSLMode,
+
+		DBMaxOpenConns: maxOpenConns,
+		DBMaxIdleConns: maxIdleConns,
+		DBConnMaxLifetime: connMaxLifetime,
 	}, nil
 }
